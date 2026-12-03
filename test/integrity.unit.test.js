@@ -1,4 +1,4 @@
-import test from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { MongoDbCredentialStatusManager } from '../node_modules/@digitalcredentials/credential-status-manager-db/dist/credential-status-manager-mongodb.js';
 import { WriteConflictError, NotFoundError } from '../node_modules/@digitalcredentials/credential-status-manager-db/dist/errors.js';
@@ -43,7 +43,7 @@ test('replace accepts matched unchanged documents', async () => {
   const { manager } = managerWithCollection({
     replaceOne: async () => ({ acknowledged: true, matchedCount: 1, modifiedCount: 0 })
   });
-  await manager.updateRecord('Config', 'id', 'config', { id: 'config' });
+  await assert.doesNotReject(manager.updateRecord('Config', 'id', 'config', { id: 'config' }));
 });
 
 test('duplicate revocation index is retryable; duplicate credential id is not', async () => {

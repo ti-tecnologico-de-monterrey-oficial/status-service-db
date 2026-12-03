@@ -59,41 +59,31 @@ async function initializeStatusManager(statusManager) {
     return;
   }
 
-  // El manager ya est� inicializado.
+  // El manager ya está inicializado.
   if (STATUS_LIST_MANAGER) {
     return;
   }
 
-  // Crear una sola promesa de inicializaci�n.
+  // Crear una sola promesa de inicialización.
   if (!STATUS_LIST_MANAGER_PROMISE) {
+    // config.js solo acepta CRED_STATUS_SERVICE=mongodb.
     STATUS_LIST_MANAGER_PROMISE = (async () => {
-      switch (credStatusService) {
-        case 'mongodb': {
-          const initializedManager =
-            await createMongoDbStatusManager();
+      const initializedManager = await createMongoDbStatusManager();
 
-          // Los �ndices deben existir antes de publicar el manager.
-          await ensureStatusIndexes(initializedManager);
+      // Los índices deben existir antes de publicar el manager.
+      await ensureStatusIndexes(initializedManager);
 
-          STATUS_LIST_MANAGER = initializedManager;
-          break;
-        }
-
-        default:
-          throw new Error(
-            `Encountered unsupported credential status service: ${credStatusService}`
-          );
-      }
+      STATUS_LIST_MANAGER = initializedManager;
     })();
   }
 
-  // Las llamadas concurrentes esperan la misma inicializaci�n.
+  // Las llamadas concurrentes esperan la misma inicialización.
   const initialization = STATUS_LIST_MANAGER_PROMISE;
 
   try {
     await initialization;
   } catch (error) {
-    // Permitir otro intento si falla la inicializaci�n.
+    // Permitir otro intento si falla la inicialización.
     if (STATUS_LIST_MANAGER_PROMISE === initialization) {
       STATUS_LIST_MANAGER_PROMISE = null;
     }
